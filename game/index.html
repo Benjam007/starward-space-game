@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starward — Survey of the Quiet Reach</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">STAR<span>WARD</span></div>
+    <div class="tagline">Survey of the Quiet Reach — chart eight worlds, recover the Threnos Key, bring the science home.</div>
+  </div>
+  <div class="top-actions">
+    <div id="missionPill" class="mission-pill">Mission 1 of 4</div>
+    <button id="howtoBtn" class="btn ghost" type="button">How to play</button>
+    <button id="soundBtn" class="btn ghost" type="button">Sound: on</button>
+    <button id="restartBtn" class="btn ghost" type="button">Restart survey</button>
+  </div>
+</header>
+
+<main class="layout">
+  <div class="stage-col">
+  <section class="stage" aria-label="Star map and planetary surface">
+    <canvas id="view" width="880" height="440"></canvas>
+    <div id="stageBanner" class="stage-banner" hidden></div>
+
+    <div id="refitPanel" class="refit-panel" hidden>
+      <div class="refit-head">
+        <h2>Port Meridian — Refit Bay</h2>
+        <span id="refitCredits" class="credits-pill">0 credits</span>
+      </div>
+      <p class="refit-sub">Sell ore, refuel, repair, and upgrade the survey ship <em>Meridian</em>.</p>
+      <div id="upgradeList" class="upgrade-list"></div>
+      <div class="refit-services">
+        <button id="sellBtn" class="btn" type="button">Sell ore · 6 cr ea</button>
+        <button id="refuelBtn" class="btn" type="button">Refuel · 1 cr/unit</button>
+        <button id="repairBtn" class="btn" type="button">Repair · 1 cr/pt</button>
+        <button id="undockBtn" class="btn primary" type="button">Undock and fly</button>
+      </div>
+    </div>
+
+    <div id="endPanel" class="end-panel" hidden>
+      <h2 id="endTitle">Survey complete</h2>
+      <p id="endText"></p>
+      <div id="endStats" class="end-stats"></div>
+      <button id="againBtn" class="btn primary big" type="button">Fly a new survey</button>
+    </div>
+
+    <div id="howtoPanel" class="howto-panel" hidden>
+      <h2>How to play Starward</h2>
+      <ul>
+        <li><strong>Fly:</strong> <kbd>W A S D</kbd> or arrow keys thrust the ship. <kbd>Shift</kbd> boosts (burns more fuel), <kbd>Space</kbd> brakes. Click anywhere on the map to set a course — the ship flies there by itself. Click a planet to target it.</li>
+        <li><strong>Chart:</strong> get close to a world and press <kbd>F</kbd> (or Scan) to chart it and earn science.</li>
+        <li><strong>Land:</strong> press <kbd>L</kbd> in orbit to land the rover. Drive with <kbd>W A S D</kbd>, roll over glowing nodes to collect ore and science, avoid hazard tiles, then return to the landing pad and press <kbd>E</kbd> to lift off.</li>
+        <li><strong>Survive:</strong> flying burns fuel, the asteroid belt and surface hazards damage your hull. Refine 4 ore into 12 fuel anywhere with <kbd>R</kbd>. Dock at Port Meridian to refuel, repair, sell ore and buy upgrades.</li>
+        <li><strong>Win:</strong> finish all four missions — chart 3 worlds, gather 12 ore, recover the Threnos Key from the ruin world, then dock at Port Meridian carrying 20 science.</li>
+      </ul>
+      <button id="howtoClose" class="btn primary" type="button">Back to the survey</button>
+    </div>
+  </section>
+
+  <section class="panel logstrip" aria-label="Discovery log">
+    <div class="panel-head"><h2>Discovery log</h2><span id="logCount" class="pill">0 entries</span></div>
+    <ol id="logList" class="log-cols"></ol>
+  </section>
+  </div>
+
+  <aside class="sidebar" aria-label="Ship status and missions">
+    <section class="panel resources" aria-label="Resources">
+      <div class="panel-head"><h2>Ship resources</h2><span id="clockLabel" class="clock">Day 1 · 00:00</span></div>
+      <div class="res-grid">
+        <div class="res"><span class="res-name fuel">Fuel</span><span id="resFuel" class="res-value">100</span><div class="bar"><div id="barFuel" class="fill fuel-fill"></div></div></div>
+        <div class="res"><span class="res-name hull">Hull</span><span id="resHull" class="res-value">100</span><div class="bar"><div id="barHull" class="fill hull-fill"></div></div></div>
+        <div class="res"><span class="res-name ore">Ore</span><span id="resOre" class="res-value">0</span><div class="bar"><div id="barOre" class="fill ore-fill"></div></div></div>
+        <div class="res"><span class="res-name sci">Science</span><span id="resSci" class="res-value">0</span><div class="bar"><div id="barSci" class="fill sci-fill"></div></div></div>
+        <div class="res"><span class="res-name cred">Credits</span><span id="resCred" class="res-value">40</span><div class="bar"><div id="barCred" class="fill cred-fill"></div></div></div>
+        <div class="res"><span class="res-name chart">Worlds charted</span><span id="resChart" class="res-value">0 / 8</span><div class="bar"><div id="barChart" class="fill chart-fill"></div></div></div>
+      </div>
+      <div id="upgradeStrip" class="upgrade-strip"></div>
+    </section>
+
+    <section class="panel target" aria-label="Selected world">
+      <div class="panel-head"><h2 id="targetName">No world selected</h2><span id="targetDist" class="dist">—</span></div>
+      <p id="targetInfo" class="target-info">Click a planet on the map, or fly close to one, to see what is worth reaching there.</p>
+      <div class="target-actions">
+        <button id="courseBtn" class="btn" type="button">Set course</button>
+        <button id="scanBtn" class="btn" type="button">Scan (F)</button>
+        <button id="landBtn" class="btn primary" type="button">Land (L)</button>
+        <button id="dockBtn" class="btn" type="button">Dock (E)</button>
+        <button id="refineBtn" class="btn" type="button">Refine (R)</button>
+      </div>
+      <p id="message" class="message" role="status">Survey started at Port Meridian. Chart three worlds to begin.</p>
+    </section>
+
+    <section class="panel missions" aria-label="Missions">
+      <div class="panel-head"><h2>Missions</h2><span id="missionCount" class="pill">0 / 4 done</span></div>
+      <ol id="missionList" class="mission-list"></ol>
+    </section>
+
+    <p class="keys"><kbd>WASD</kbd> fly/drive · click = course · <kbd>F</kbd> scan · <kbd>L</kbd> land · <kbd>E</kbd> dock/lift · <kbd>R</kbd> refine · <kbd>Space</kbd> brake</p>
+  </aside>
+</main>
+
+<script type="module" src="ui.js"></script>
+</body>
+</html>
